@@ -13,7 +13,7 @@ class Command(BaseCommand):
         try:
             classificador, m = treinar_do_banco()
         except ValueError as erro:
-            raise CommandError(str(erro))
+            raise CommandError(str(erro)) from erro
 
         self.stdout.write(f"Exemplos: {m.exemplos_treino} para treino, {m.exemplos_teste} para teste, {m.temas} temas")
         self.stdout.write(f"Acerto do tema principal: {m.acerto_tema_principal:.1%}")

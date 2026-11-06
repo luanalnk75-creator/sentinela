@@ -1,0 +1,7 @@
+[tool.ruff]
+line-length = 140
+extend-exclude = ["proposicoes/migrations"]
+
+[tool.ruff.lint]
+# E/W: estilo, F: erros como imports sem uso, I: ordem dos imports, B: armadilhas comuns
+select = ["E", "W", "F", "I", "B"]

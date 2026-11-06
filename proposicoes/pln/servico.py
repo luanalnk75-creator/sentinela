@@ -58,7 +58,7 @@ def classificar_sem_tema(classificador=None):
 
     novas = [
         ClassificacaoTema(proposicao=p, tema=temas[nome], origem=ClassificacaoTema.ORIGEM_PLN, confianca=round(prob, 3))
-        for p, previsao in zip(proposicoes, previsoes)
+        for p, previsao in zip(proposicoes, previsoes, strict=True)
         for nome, prob in previsao
         if nome in temas
     ]

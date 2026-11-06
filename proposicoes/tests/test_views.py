@@ -1,9 +1,11 @@
-from datetime import date
+from datetime import datetime
+from datetime import timezone as dt_timezone
 from unittest import mock
 
 from django.test import TestCase
 from django.urls import reverse
 
+from proposicoes.camara import ErroApiCamara
 from proposicoes.filtros import Filtros
 from proposicoes.models import Proposicao
 
@@ -58,18 +60,33 @@ class PaginasTests(TestCase):
         self.assertContains(r, "PL 100/2025")
         self.assertNotContains(r, "PL 200/2025")
 
-    @mock.patch("proposicoes.coleta.ClienteCamara", ClienteFalso)
+    @mock.patch("proposicoes.views.ClienteCamara", lambda **_: ClienteFalso())
     def test_detalhe_busca_tramitacoes(self):
         r = self.client.get(reverse("proposicoes:detalhe", args=[1]))
         self.assertContains(r, "Em análise")
         self.assertContains(r, "Recebimento")
         self.assertEqual(Proposicao.objects.get(id=1).tramitacoes.count(), 2)
 
-    @mock.patch("proposicoes.coleta.ClienteCamara", side_effect=Exception("sem rede"))
-    def test_detalhe_funciona_sem_api(self, _):
-        with self.assertLogs("proposicoes.views", "ERROR"):
+    def test_detalhe_so_consulta_a_api_quando_ha_novidade(self):
+        falso = mock.Mock(wraps=ClienteFalso())
+        with mock.patch("proposicoes.views.ClienteCamara", return_value=falso):
+            self.client.get(reverse("proposicoes:detalhe", args=[1]))
+            self.client.get(reverse("proposicoes:detalhe", args=[1]))
+            self.assertEqual(falso.tramitacoes.call_count, 1)
+            # A Câmara registrou uma movimentação mais nova que a última guardada.
+            Proposicao.objects.filter(id=1).update(data_ultima_tramitacao=datetime(2025, 8, 1, tzinfo=dt_timezone.utc))
+            self.client.get(reverse("proposicoes:detalhe", args=[1]))
+            self.assertEqual(falso.tramitacoes.call_count, 2)
+
+    def test_detalhe_funciona_sem_api(self):
+        falso = mock.Mock(**{"tramitacoes.side_effect": ErroApiCamara("fora do ar")})
+        with mock.patch("proposicoes.views.ClienteCamara", return_value=falso), self.assertLogs("proposicoes.views", "WARNING"):
             r = self.client.get(reverse("proposicoes:detalhe", args=[2]))
-        self.assertContains(r, "Não foi possível buscar o histórico")
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "Não foi possível consultar a Câmara agora")
+
+    def test_rodape_mostra_data_da_atualizacao(self):
+        self.assertContains(self.client.get(reverse("proposicoes:sobre")), "Atualizados em")
 
     def test_detalhe_inexistente(self):
         self.assertEqual(self.client.get(reverse("proposicoes:detalhe", args=[999])).status_code, 404)

@@ -91,6 +91,8 @@ def tratar_proposicoes(detalhes):
     df = df.dropna(subset=["id", "numero", "ano", "data_apresentacao"])
     df = df[df["ementa"] != ""]
     df = df.drop_duplicates(subset="id", keep="last")
+    # Só aceita links http(s) para o texto completo (o link vai para um href na página).
+    df.loc[~df["url_inteiro_teor"].str.match(r"^https?://"), "url_inteiro_teor"] = ""
     df["situacao"] = df["situacao"].str.slice(0, 200)
     df["ultima_tramitacao"] = df["ultima_tramitacao"].str.slice(0, 300)
     return df.astype({"id": int, "numero": int, "ano": int})
@@ -200,7 +202,7 @@ class Coletor:
         with transaction.atomic():
             Proposicao.objects.bulk_create(
                 registros, update_conflicts=True, unique_fields=["id"],
-                update_fields=[c for c in df_prop.columns if c != "id"],
+                update_fields=[c for c in df_prop.columns if c != "id"] + ["atualizado_em"],
             )
             resultado.proposicoes = len(registros)
 

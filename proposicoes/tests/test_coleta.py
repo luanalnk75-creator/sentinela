@@ -23,6 +23,11 @@ class TratamentoTests(SimpleTestCase):
         self.assertEqual(df["id"].tolist(), [1])
         self.assertEqual(df.iloc[0]["ementa"], "A atualizada")
 
+    def test_descarta_link_que_nao_e_http(self):
+        d = detalhe(1, 10, "A")
+        d["urlInteiroTeor"] = "javascript:alert(1)"
+        self.assertEqual(tratar_proposicoes([d]).iloc[0]["url_inteiro_teor"], "")
+
     def test_id_da_uri(self):
         self.assertEqual(id_da_uri("https://x/api/v2/deputados/204541"), 204541)
         self.assertIsNone(id_da_uri(None))
@@ -38,9 +43,11 @@ class ColetorTests(TestCase):
         self.assertEqual(Autoria.objects.get(proposicao_id=1).deputado.sigla_uf, "PB")
         self.assertIsNone(Autoria.objects.get(nome="Comissão X").deputado)
 
-    def test_coletar_de_novo_nao_duplica(self):
+    def test_coletar_de_novo_nao_duplica_e_marca_atualizacao(self):
         popular_banco()
+        antes = Proposicao.objects.get(id=1).atualizado_em
         popular_banco()
+        self.assertGreater(Proposicao.objects.get(id=1).atualizado_em, antes)
         self.assertEqual(Proposicao.objects.count(), 3)
         self.assertEqual(Autoria.objects.count(), 3)
         self.assertEqual(ClassificacaoTema.objects.count(), 2)

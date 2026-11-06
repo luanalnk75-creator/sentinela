@@ -57,7 +57,9 @@ Pré-requisitos: Python 3.12 ou mais novo e PostgreSQL instalados.
    python manage.py runserver
    ```
 
-Para rodar os testes automatizados: `python manage.py test`.
+Para rodar os testes automatizados: `python manage.py test`. Para a verificação de estilo, instale `requirements-dev.txt` e rode `ruff check .`. Os dois rodam sozinhos no GitHub a cada PR.
+
+Para contribuir (nomes de branch, fluxo de PR), veja o [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Como o código está organizado
 

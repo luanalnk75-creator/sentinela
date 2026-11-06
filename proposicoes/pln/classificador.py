@@ -86,7 +86,7 @@ class ClassificadorTemas:
         f1_por_tema = f1_score(y_teste, y_previsto, average=None, zero_division=0)
         suporte = y_teste.sum(axis=0)
         por_tema = sorted(
-            zip(self.binarizador.classes_, f1_por_tema.round(3).tolist(), suporte.tolist()),
+            zip(self.binarizador.classes_, f1_por_tema.round(3).tolist(), suporte.tolist(), strict=True),
             key=lambda t: -t[2],
         )
         return Metricas(
@@ -117,7 +117,7 @@ class ClassificadorTemas:
         decisao = self._decidir(probabilidades)
         temas = self.binarizador.classes_
         resultado = []
-        for linha_prob, linha_dec in zip(probabilidades, decisao):
+        for linha_prob, linha_dec in zip(probabilidades, decisao, strict=True):
             escolhidos = [(temas[i], float(linha_prob[i])) for i in np.flatnonzero(linha_dec)]
             resultado.append(sorted(escolhidos, key=lambda t: -t[1]))
         return resultado
@@ -128,7 +128,7 @@ class ClassificadorTemas:
         modelos = self.pipeline.named_steps["modelo"].estimators_
         return {
             tema: vocabulario[np.argsort(modelo.coef_[0])[::-1][:quantidade]].tolist()
-            for tema, modelo in zip(self.binarizador.classes_, modelos)
+            for tema, modelo in zip(self.binarizador.classes_, modelos, strict=True)
             if hasattr(modelo, "coef_")
         }
 

@@ -1,9 +1,9 @@
 import tempfile
 from pathlib import Path
 
-from django.test import SimpleTestCase, TestCase, override_settings
+from django.test import SimpleTestCase, TestCase
 
-from proposicoes.models import ClassificacaoTema, Proposicao
+from proposicoes.models import ClassificacaoTema
 from proposicoes.pln.classificador import ClassificadorTemas
 from proposicoes.pln.servico import classificar_sem_tema, treinar_do_banco
 from proposicoes.pln.texto import preparar, tokenizar
@@ -12,9 +12,11 @@ from .fakes import popular_banco
 
 EXEMPLOS = {
     "Educação": ["escola pública ensino fundamental professores", "merenda escolar alunos da rede de ensino",
-                 "universidade federal bolsas para estudantes", "creche e educação infantil", "piso salarial dos professores da educação básica"],
-    "Saúde": ["hospital atendimento SUS pacientes", "vacinação e saúde da família", "medicamentos gratuitos para pacientes do SUS",
-              "saúde mental nos hospitais", "atendimento de urgência e emergência em hospitais"],
+                 "universidade federal bolsas para estudantes", "creche e educação infantil",
+                 "piso salarial dos professores da educação básica"],
+    "Saúde": ["hospital atendimento SUS pacientes", "vacinação e saúde da família",
+              "medicamentos gratuitos para pacientes do SUS", "saúde mental nos hospitais",
+              "atendimento de urgência e emergência em hospitais"],
 }
 
 

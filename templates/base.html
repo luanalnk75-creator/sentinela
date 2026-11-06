@@ -30,6 +30,7 @@
   <footer class="rodape">
     <div class="conteiner">
       Dados: <a href="https://dadosabertos.camara.leg.br/">API de Dados Abertos da Câmara dos Deputados</a>.
+      {% if dados_atualizados_em %}Atualizados em {{ dados_atualizados_em|date:"d/m/Y \à\s H:i" }}.{% endif %}
       Projeto de TCC em Sistemas de Informação, UniFacisa.
     </div>
   </footer>

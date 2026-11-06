@@ -49,8 +49,10 @@ class ClienteFalso:
 
     def tramitacoes(self, id):
         return [
-            {"sequencia": 1, "dataHora": "2025-07-10T10:00", "siglaOrgao": "PLEN", "descricaoTramitacao": "Apresentação", "descricaoSituacao": None, "despacho": "Apresentação do projeto"},
-            {"sequencia": 2, "dataHora": "2025-07-15T09:00", "siglaOrgao": "CCJC", "descricaoTramitacao": "Recebimento", "descricaoSituacao": "Aguardando Designação de Relator(a)", "despacho": ""},
+            {"sequencia": 1, "dataHora": "2025-07-10T10:00", "siglaOrgao": "PLEN", "descricaoTramitacao": "Apresentação",
+             "descricaoSituacao": None, "despacho": "Apresentação do projeto"},
+            {"sequencia": 2, "dataHora": "2025-07-15T09:00", "siglaOrgao": "CCJC", "descricaoTramitacao": "Recebimento",
+             "descricaoSituacao": "Aguardando Designação de Relator(a)", "despacho": ""},
         ]
 
 

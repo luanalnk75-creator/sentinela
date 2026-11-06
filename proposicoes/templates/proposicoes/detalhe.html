@@ -45,7 +45,7 @@
 
     <section class="painel-bloco">
       <h2>Histórico</h2>
-      {% if erro_tramitacao %}<p class="nota">Não foi possível buscar o histórico na Câmara agora. Tente de novo mais tarde.</p>{% endif %}
+      {% if erro_tramitacao %}<p class="nota">Não foi possível consultar a Câmara agora.{% if tem_historico_guardado %} Mostrando o histórico guardado no Sentinela, que pode não ter as movimentações mais recentes.{% else %} Tente de novo mais tarde.{% endif %}</p>{% endif %}
       <ol class="linha-tempo">
         {% for t in tramitacoes %}
         <li><time>{{ t.data_hora|date:"d/m/Y" }}</time> <strong>{{ t.descricao }}</strong>{% if t.sigla_orgao %} <small>{{ t.sigla_orgao }}</small>{% endif %}

@@ -1,11 +1,13 @@
 import logging
 from urllib.parse import urlencode
 
+import requests
 from django.core.paginator import Paginator
 from django.db.models import Count, Max, Min, Q
 from django.db.models.functions import TruncMonth
 from django.shortcuts import get_object_or_404, render
 
+from .camara import ClienteCamara, ErroApiCamara
 from .coleta import atualizar_tramitacoes
 from .filtros import Filtros
 from .models import ClassificacaoTema, Deputado, Proposicao, Tema
@@ -87,16 +89,25 @@ def lista(request):
     })
 
 
+def _historico_desatualizado(proposicao):
+    """O histórico é buscado na primeira visita e de novo quando a Câmara registra movimentação mais nova."""
+    ultima_guardada = proposicao.tramitacoes.aggregate(ultima=Max("data_hora"))["ultima"]
+    if ultima_guardada is None:
+        return True
+    return bool(proposicao.data_ultima_tramitacao and ultima_guardada < proposicao.data_ultima_tramitacao)
+
+
 def detalhe(request, id):
     proposicao = get_object_or_404(
         Proposicao.objects.prefetch_related("classificacoes__tema", "autorias__deputado"), id=id
     )
     erro_tramitacao = False
-    if not proposicao.tramitacoes.exists():
+    if _historico_desatualizado(proposicao):
         try:
-            atualizar_tramitacoes(proposicao)
-        except Exception:
-            logger.exception("Falha ao buscar tramitações de %s", id)
+            # Na página, o usuário está esperando: uma tentativa curta, sem insistir.
+            atualizar_tramitacoes(proposicao, ClienteCamara(tentativas=1, timeout=8))
+        except (ErroApiCamara, requests.RequestException):
+            logger.warning("API da Câmara indisponível ao buscar tramitações de %s", id)
             erro_tramitacao = True
     etapa = proposicao.situacao_simples
     return render(request, "proposicoes/detalhe.html", {
@@ -104,6 +115,7 @@ def detalhe(request, id):
         "etapa": etapa,
         "etapas": ETAPAS[:-1],
         "tramitacoes": proposicao.tramitacoes.all()[:30],
+        "tem_historico_guardado": proposicao.tramitacoes.exists(),
         "erro_tramitacao": erro_tramitacao,
         "classificacoes": sorted(proposicao.classificacoes.all(), key=lambda c: (c.origem, -(c.confianca or 1))),
     })
