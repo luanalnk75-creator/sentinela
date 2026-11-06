@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load humanize static %}
+{% block titulo %}Painel{% endblock %}
+{% block conteudo %}
+<section class="cabecalho">
+  <h1>O que a Câmara está discutindo?</h1>
+  <p class="subtitulo">Projetos de lei e propostas de emenda à Constituição apresentados na Câmara dos Deputados, organizados por tema e explicados em linguagem simples.</p>
+</section>
+
+{% url 'proposicoes:painel' as acao %}
+{% include "proposicoes/_filtros.html" with acao=acao %}
+
+{% if total == 0 %}
+  <div class="vazio">
+    <h2>Nenhuma proposição encontrada</h2>
+    <p>{% if filtros.ativo %}Tente um período maior ou remova algum filtro.{% else %}Ainda não há dados. Rode <code>python manage.py coletar</code> para buscar as proposições na API da Câmara.{% endif %}</p>
+  </div>
+{% else %}
+<section class="numeros">
+  <a class="numero" href="{% url 'proposicoes:lista' %}?{{ parametros }}"><strong>{{ total|intcomma }}</strong><span>proposições no recorte</span></a>
+  {% for t in por_tipo %}
+  <div class="numero"><strong>{{ t.total|intcomma }}</strong><span>{% if t.sigla_tipo == 'PL' %}projetos de lei{% elif t.sigla_tipo == 'PLP' %}projetos de lei complementar{% elif t.sigla_tipo == 'PEC' %}propostas de emenda à Constituição{% else %}{{ t.sigla_tipo }}{% endif %}</span></div>
+  {% endfor %}
+  <div class="numero"><strong>{% widthratio com_tema_oficial total 100 %}%</strong><span>com tema definido pela Câmara</span></div>
+</section>
+
+<section class="graficos">
+  <div class="painel-bloco grande">
+    <h2>Temas mais frequentes</h2>
+    <p class="nota">Clique em uma barra para ver as proposições do tema.</p>
+    <div class="grafico" style="height: {{ por_tema|length|add:2 }}0px; min-height: 260px"><canvas id="grafico-temas" aria-label="Proposições por tema"></canvas></div>
+  </div>
+  <div class="painel-bloco">
+    <h2>Em que pé estão</h2>
+    <p class="nota">Situação atual, agrupada em etapas.</p>
+    <div class="grafico" style="height: 280px"><canvas id="grafico-etapas" aria-label="Proposições por andamento"></canvas></div>
+  </div>
+  <div class="painel-bloco">
+    <h2>Apresentadas por mês</h2>
+    <div class="grafico" style="height: 280px"><canvas id="grafico-meses" aria-label="Proposições por mês"></canvas></div>
+  </div>
+</section>
+
+<section class="duas-colunas">
+  <div class="painel-bloco">
+    <h2>Deputados que mais apresentaram</h2>
+    <ol class="ranking">
+      {% for d in autores %}
+      <li><a href="{% url 'proposicoes:lista' %}?deputado={{ d.id }}">{% if d.url_foto %}<img src="{{ d.url_foto }}" alt="" loading="lazy" onerror="this.remove()">{% endif %}<span>{{ d.nome }} <small>{{ d.sigla_partido }}-{{ d.sigla_uf }}</small></span><b>{{ d.total }}</b></a></li>
+      {% endfor %}
+    </ol>
+  </div>
+  <div class="painel-bloco">
+    <h2>Mais recentes</h2>
+    {% for p in recentes %}{% include "proposicoes/_cartao.html" %}{% endfor %}
+    <a class="botao botao-leve" href="{% url 'proposicoes:lista' %}?{{ parametros }}">Ver todas</a>
+  </div>
+</section>
+{% endif %}
+{{ por_tema|json_script:"dados-temas" }}
+{{ por_mes|json_script:"dados-meses" }}
+{{ por_etapa|json_script:"dados-etapas" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/chart.umd.min.js' %}"></script>
+<script>
+(function () {
+  if (!window.Chart) return;
+  const ler = (id) => JSON.parse(document.getElementById(id).textContent);
+  const estilo = getComputedStyle(document.documentElement);
+  const cor = (nome) => estilo.getPropertyValue(nome).trim();
+  Chart.defaults.font.family = estilo.getPropertyValue('--fonte');
+  Chart.defaults.color = cor('--texto-suave');
+  Chart.defaults.borderColor = cor('--linha');
+  Chart.defaults.locale = 'pt-BR';
+
+  const parametros = new URLSearchParams(window.location.search);
+  const urlLista = "{% url 'proposicoes:lista' %}";
+  const irPara = (chave, valor) => { parametros.set(chave, valor); window.location = urlLista + '?' + parametros.toString(); };
+
+  const temas = ler('dados-temas');
+  if (temas.length) new Chart(document.getElementById('grafico-temas'), {
+    type: 'bar',
+    data: { labels: temas.map(t => t.nome), datasets: [{ data: temas.map(t => t.total), backgroundColor: cor('--primaria'), borderRadius: 4 }] },
+    options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false } },
+      scales: { x: { grid: { display: false } }, y: { grid: { display: false } } },
+      onClick: (_, itens) => { if (itens.length) irPara('tema', temas[itens[0].index].cod); },
+      onHover: (e, itens) => { e.native.target.style.cursor = itens.length ? 'pointer' : 'default'; } }
+  });
+
+  const etapas = ler('dados-etapas');
+  const coresEtapas = { inicio: '--etapa-inicio', analise: '--etapa-analise', votacao: '--etapa-votacao', fora: '--etapa-fora', aprovada: '--etapa-aprovada', encerrada: '--etapa-encerrada', outra: '--etapa-outra' };
+  if (etapas.length) new Chart(document.getElementById('grafico-etapas'), {
+    type: 'bar',
+    data: { labels: etapas.map(e => e.rotulo), datasets: [{ data: etapas.map(e => e.total), backgroundColor: etapas.map(e => cor(coresEtapas[e.codigo])), borderRadius: 4 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } } },
+      onClick: (_, itens) => { if (itens.length) irPara('etapa', etapas[itens[0].index].codigo); },
+      onHover: (e, itens) => { e.native.target.style.cursor = itens.length ? 'pointer' : 'default'; } }
+  });
+
+  const meses = ler('dados-meses');
+  if (meses.length) new Chart(document.getElementById('grafico-meses'), {
+    type: 'bar',
+    data: { labels: meses.map(m => m.mes), datasets: [{ data: meses.map(m => m.total), backgroundColor: cor('--destaque'), borderRadius: 4 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true } } }
+  });
+})();
+</script>
+{% endblock %}

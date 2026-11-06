@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block titulo %}{{ p.identificacao }}{% endblock %}
+{% block conteudo %}
+<p class="voltar"><a href="javascript:history.back()">← Voltar</a></p>
+<article class="detalhe">
+  <header>
+    <p class="sobretitulo">{% if p.sigla_tipo == 'PL' %}Projeto de Lei{% elif p.sigla_tipo == 'PLP' %}Projeto de Lei Complementar{% elif p.sigla_tipo == 'PEC' %}Proposta de Emenda à Constituição{% else %}{{ p.sigla_tipo }}{% endif %} · apresentado em {{ p.data_apresentacao|date:"d/m/Y" }}</p>
+    <h1>{{ p.identificacao }}</h1>
+    <p class="ementa-grande">{{ p.ementa }}</p>
+    <div class="etiquetas">
+      {% for c in classificacoes %}
+        <a class="tema{% if c.origem == 'pln' %} tema-pln{% endif %}" href="{% url 'proposicoes:lista' %}?tema={{ c.tema.cod }}">{{ c.tema.nome }}</a>
+      {% endfor %}
+    </div>
+    {% if classificacoes %}{% with c=classificacoes|last %}{% if c.origem == 'pln' %}<p class="nota">A Câmara ainda não definiu o tema desta proposta. Os temas tracejados foram sugeridos pela classificação automática do Sentinela, a partir do texto da ementa.</p>{% endif %}{% endwith %}{% endif %}
+  </header>
+
+  <section class="painel-bloco">
+    <h2>Em que pé está</h2>
+    <ol class="trilha" aria-label="Etapas da tramitação">
+      {% for e in etapas %}<li{% if e == etapa %} class="atual" style="background: var(--etapa-{{ e.codigo }})" aria-current="step"{% endif %}>{{ e.rotulo }}</li>{% endfor %}
+    </ol>
+    <p><strong>{{ etapa.rotulo }}.</strong> {{ etapa.explicacao }}</p>
+    <p class="nota">Situação oficial: {{ p.situacao|default:"não informada" }}{% if p.orgao_atual %} · Órgão: {{ p.orgao_atual }}{% endif %}{% if p.data_ultima_tramitacao %} · Última movimentação em {{ p.data_ultima_tramitacao|date:"d/m/Y" }}{% endif %}</p>
+  </section>
+
+  <div class="duas-colunas">
+    <section class="painel-bloco">
+      <h2>Quem propôs</h2>
+      <ul class="autores">
+        {% for a in p.autorias.all %}
+        <li>
+          {% if a.deputado %}<a href="{% url 'proposicoes:lista' %}?deputado={{ a.deputado.id }}">{% if a.deputado.url_foto %}<img src="{{ a.deputado.url_foto }}" alt="" loading="lazy" onerror="this.remove()">{% endif %}{{ a.deputado }}</a>
+          {% else %}{{ a.nome }}{% if a.tipo %} <small>({{ a.tipo }})</small>{% endif %}{% endif %}
+        </li>
+        {% empty %}<li>Autoria não informada.</li>{% endfor %}
+      </ul>
+      {% if p.ementa_detalhada %}<h3>Mais detalhes</h3><p>{{ p.ementa_detalhada }}</p>{% endif %}
+      {% if p.keywords %}<h3>Palavras-chave</h3><p class="nota">{{ p.keywords }}</p>{% endif %}
+      <p class="links">
+        {% if p.url_inteiro_teor %}<a class="botao" href="{{ p.url_inteiro_teor }}" target="_blank" rel="noopener">Ler o texto completo</a>{% endif %}
+        <a class="botao botao-leve" href="{{ p.url_camara }}" target="_blank" rel="noopener">Ver no site da Câmara</a>
+      </p>
+    </section>
+
+    <section class="painel-bloco">
+      <h2>Histórico</h2>
+      {% if erro_tramitacao %}<p class="nota">Não foi possível consultar a Câmara agora.{% if tem_historico_guardado %} Mostrando o histórico guardado no Sentinela, que pode não ter as movimentações mais recentes.{% else %} Tente de novo mais tarde.{% endif %}</p>{% endif %}
+      <ol class="linha-tempo">
+        {% for t in tramitacoes %}
+        <li><time>{{ t.data_hora|date:"d/m/Y" }}</time> <strong>{{ t.descricao }}</strong>{% if t.sigla_orgao %} <small>{{ t.sigla_orgao }}</small>{% endif %}
+          {% if t.despacho %}<p>{{ t.despacho|truncatechars:240 }}</p>{% endif %}</li>
+        {% empty %}{% if not erro_tramitacao %}<li>Sem movimentações registradas.</li>{% endif %}{% endfor %}
+      </ol>
+    </section>
+  </div>
+</article>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block titulo %}Proposições{% endblock %}
+{% block conteudo %}
+<section class="cabecalho">
+  <h1>Proposições</h1>
+  {% if deputado %}<p class="subtitulo">Apresentadas por <strong>{{ deputado }}</strong>. <a href="{% url 'proposicoes:lista' %}">Ver de todos</a></p>{% endif %}
+</section>
+{% url 'proposicoes:lista' as acao %}
+{% include "proposicoes/_filtros.html" with acao=acao %}
+
+<p class="contagem">{{ pagina.paginator.count|intcomma }} proposiç{{ pagina.paginator.count|pluralize:"ão,ões" }} encontrada{{ pagina.paginator.count|pluralize }}</p>
+
+{% for p in pagina %}
+  {% include "proposicoes/_cartao.html" with mostrar_autor=True %}
+{% empty %}
+  <div class="vazio"><h2>Nada encontrado</h2><p>Tente outras palavras, um período maior ou menos filtros.</p></div>
+{% endfor %}
+
+{% if pagina.paginator.num_pages > 1 %}
+<nav class="paginacao" aria-label="Páginas">
+  {% if pagina.has_previous %}<a class="botao botao-leve" href="?{{ parametros }}&pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+  <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a class="botao botao-leve" href="?{{ parametros }}&pagina={{ pagina.next_page_number }}">Próxima</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

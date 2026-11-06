@@ -1,0 +1,47 @@
+<form class="filtros" method="get" action="{{ acao }}">
+  <label class="campo campo-busca">
+    <span>Buscar</span>
+    <input type="search" name="q" value="{{ filtros.q }}" placeholder="Ex.: escola, saúde mental ou PL 1234/2025">
+  </label>
+  <label class="campo">
+    <span>De</span>
+    <input type="date" name="inicio" value="{{ filtros.inicio|date:'Y-m-d' }}" min="{{ limites.primeira|date:'Y-m-d' }}" max="{{ limites.ultima|date:'Y-m-d' }}">
+  </label>
+  <label class="campo">
+    <span>Até</span>
+    <input type="date" name="fim" value="{{ filtros.fim|date:'Y-m-d' }}" min="{{ limites.primeira|date:'Y-m-d' }}" max="{{ limites.ultima|date:'Y-m-d' }}">
+  </label>
+  <label class="campo">
+    <span>Tema</span>
+    <select name="tema">
+      <option value="">Todos</option>
+      {% for t in temas %}<option value="{{ t.cod }}" {% if filtros.tema == t.cod %}selected{% endif %}>{{ t.nome }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="campo">
+    <span>Tipo</span>
+    <select name="tipo">
+      <option value="">Todos</option>
+      {% for sigla, nome in tipos %}<option value="{{ sigla }}" {% if filtros.tipo == sigla %}selected{% endif %}>{{ sigla }} · {{ nome }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="campo">
+    <span>Andamento</span>
+    <select name="etapa">
+      <option value="">Todos</option>
+      {% for e in etapas %}<option value="{{ e.codigo }}" {% if filtros.etapa == e.codigo %}selected{% endif %}>{{ e.rotulo }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="campo">
+    <span>Estado do autor</span>
+    <select name="uf">
+      <option value="">Todos</option>
+      {% for uf in ufs %}<option value="{{ uf }}" {% if filtros.uf == uf %}selected{% endif %}>{{ uf }}</option>{% endfor %}
+    </select>
+  </label>
+  {% if filtros.deputado %}<input type="hidden" name="deputado" value="{{ filtros.deputado }}">{% endif %}
+  <div class="acoes-filtro">
+    <button type="submit" class="botao">Filtrar</button>
+    {% if filtros.ativo %}<a class="botao botao-leve" href="{{ acao }}">Limpar</a>{% endif %}
+  </div>
+</form>

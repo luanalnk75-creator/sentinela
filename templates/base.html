@@ -1,0 +1,39 @@
+{% load static %}<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Sentinela{% endblock %} · Sentinela</title>
+  <meta name="description" content="Sentinela: acompanhe de forma simples as proposições da Câmara dos Deputados.">
+  <link rel="stylesheet" href="{% static 'css/sentinela.css' %}">
+</head>
+<body>
+  <header class="topo">
+    <div class="conteiner topo-interno">
+      <a class="marca" href="{% url 'proposicoes:painel' %}">
+        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 3 6v6c0 5 3.8 9.7 9 10 5.2-.3 9-5 9-10V6l-9-4Zm0 5a5 5 0 0 1 4.6 3 5 5 0 0 1-9.2 0A5 5 0 0 1 12 7Zm0 1.8a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6Z"/></svg>
+        Sentinela
+      </a>
+      <nav class="menu" aria-label="Principal">
+        {% with nome=request.resolver_match.url_name %}
+        <a href="{% url 'proposicoes:painel' %}" {% if nome == 'painel' %}aria-current="page"{% endif %}>Painel</a>
+        <a href="{% url 'proposicoes:lista' %}" {% if nome == 'lista' or nome == 'detalhe' %}aria-current="page"{% endif %}>Proposições</a>
+        <a href="{% url 'proposicoes:deputados' %}" {% if nome == 'deputados' %}aria-current="page"{% endif %}>Deputados</a>
+        <a href="{% url 'proposicoes:sobre' %}" {% if nome == 'sobre' %}aria-current="page"{% endif %}>Como funciona</a>
+        {% endwith %}
+      </nav>
+    </div>
+  </header>
+  <main class="conteiner">
+    {% block conteudo %}{% endblock %}
+  </main>
+  <footer class="rodape">
+    <div class="conteiner">
+      Dados: <a href="https://dadosabertos.camara.leg.br/">API de Dados Abertos da Câmara dos Deputados</a>.
+      {% if dados_atualizados_em %}Atualizados em {{ dados_atualizados_em|date:"d/m/Y \à\s H:i" }}.{% endif %}
+      Projeto de TCC em Sistemas de Informação, UniFacisa.
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
