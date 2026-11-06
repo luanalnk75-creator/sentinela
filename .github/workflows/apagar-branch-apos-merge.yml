@@ -1,0 +1,31 @@
+# Apaga a branch de origem assim que o PR é mesclado.
+# A main nunca é apagada.
+name: Apagar branch após merge
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: write
+
+jobs:
+  apagar:
+    if: >-
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref != 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const ref = context.payload.pull_request.head.ref;
+            try {
+              await github.rest.git.deleteRef({ ...context.repo, ref: `heads/${ref}` });
+              core.info(`Branch apagada: ${ref}`);
+            } catch (e) {
+              // 404/422: o GitHub já apagou (opção "Automatically delete head branches").
+              if (e.status === 404 || e.status === 422) core.info(`A branch ${ref} já não existia.`);
+              else throw e;
+            }

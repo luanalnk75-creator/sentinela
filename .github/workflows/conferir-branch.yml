@@ -1,0 +1,29 @@
+# Confere, em cada PR, se o nome da branch segue o padrão e se o destino é a main.
+# Regras em CONTRIBUTING.md.
+name: Conferir branch do PR
+
+on:
+  pull_request:
+    types: [opened, reopened, edited, synchronize]
+
+permissions: {}
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Nome e destino
+        env:
+          ORIGEM: ${{ github.event.pull_request.head.ref }}
+          DESTINO: ${{ github.event.pull_request.base.ref }}
+        run: |
+          padrao='^(feat|fix|refactor|test|docs|chore)/[a-z0-9]+(-[a-z0-9]+)*$'
+          if [[ "$ORIGEM" != claude/* ]] && ! [[ "$ORIGEM" =~ $padrao ]]; then
+            echo "::error::Nome de branch fora do padrão: '$ORIGEM'. Use tipo/descricao-curta, ex.: feat/tema-escuro. Tipos: feat, fix, refactor, test, docs, chore."
+            exit 1
+          fi
+          if [ "$DESTINO" != "main" ]; then
+            echo "::error::O destino do PR deve ser a main. Destino atual: '$DESTINO'."
+            exit 1
+          fi
+          echo "Branch '$ORIGEM' -> '$DESTINO' ok."

@@ -1,0 +1,62 @@
+# Faxina semanal das branches que sobraram.
+# Apaga a branch quando:
+#   - o PR dela foi mesclado e ninguém fez commit depois; ou
+#   - o PR foi fechado sem merge há mais de 30 dias.
+# Branches sem PR não são apagadas, só aparecem no resumo da execução.
+# Os commits continuam acessíveis pelo próprio PR mesmo depois da exclusão.
+name: Limpar branches antigas
+
+on:
+  schedule:
+    - cron: "0 9 * * 1" # segunda-feira, 6h em Campina Grande
+  workflow_dispatch:
+    inputs:
+      simular:
+        description: "Só listar, sem apagar"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  limpar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const fixas = new Set(['main']);
+            const simular = context.payload.inputs?.simular === true || context.payload.inputs?.simular === 'true';
+            const limiteFechado = Date.now() - 30 * 24 * 60 * 60 * 1000;
+
+            const branches = await github.paginate(github.rest.repos.listBranches, { owner, repo, per_page: 100 });
+            const apagadas = [], semPr = [];
+
+            for (const b of branches) {
+              if (fixas.has(b.name) || b.protected) continue;
+              const prs = await github.paginate(github.rest.pulls.list, {
+                owner, repo, head: `${owner}:${b.name}`, state: 'all', per_page: 100,
+              });
+              if (prs.length === 0) { semPr.push(b.name); continue; }
+              if (prs.some(p => p.state === 'open')) continue;
+
+              // Só apaga se a ponta da branch é a mesma do PR (sem trabalho novo depois).
+              const doPr = prs.filter(p => p.head.sha === b.commit.sha);
+              const mesclado = doPr.find(p => p.merged_at);
+              const abandonado = doPr.find(p => !p.merged_at && new Date(p.closed_at).getTime() < limiteFechado);
+              const pr = mesclado || abandonado;
+              if (!pr) continue;
+
+              if (!simular) await github.rest.git.deleteRef({ owner, repo, ref: `heads/${b.name}` });
+              apagadas.push(`${b.name} (PR #${pr.number}, ${mesclado ? 'mesclado' : 'fechado sem merge'})`);
+            }
+
+            await core.summary
+              .addHeading(simular ? 'Simulação: seriam apagadas' : 'Branches apagadas')
+              .addList(apagadas.length ? apagadas : ['nenhuma'])
+              .addHeading('Branches sem PR (não apagadas)', 3)
+              .addList(semPr.length ? semPr : ['nenhuma'])
+              .write();

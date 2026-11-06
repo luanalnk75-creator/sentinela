@@ -1,0 +1,493 @@
+{
+  "exemplos_treino": 5725,
+  "exemplos_teste": 1432,
+  "temas": 32,
+  "acerto_tema_principal": 0.943,
+  "precisao": 0.668,
+  "revocacao": 0.821,
+  "f1": 0.737,
+  "por_tema": [
+    [
+      "Direitos Humanos e Minorias",
+      0.823,
+      573
+    ],
+    [
+      "Saúde",
+      0.807,
+      301
+    ],
+    [
+      "Administração Pública",
+      0.613,
+      292
+    ],
+    [
+      "Finanças Públicas e Orçamento",
+      0.722,
+      238
+    ],
+    [
+      "Defesa e Segurança",
+      0.708,
+      206
+    ],
+    [
+      "Trabalho e Emprego",
+      0.76,
+      203
+    ],
+    [
+      "Direito Penal e Processual Penal",
+      0.845,
+      193
+    ],
+    [
+      "Indústria, Comércio e Serviços",
+      0.622,
+      180
+    ],
+    [
+      "Educação",
+      0.852,
+      149
+    ],
+    [
+      "Meio Ambiente e Desenvolvimento Sustentável",
+      0.858,
+      129
+    ],
+    [
+      "Direito e Defesa do Consumidor",
+      0.715,
+      107
+    ],
+    [
+      "Economia",
+      0.621,
+      107
+    ],
+    [
+      "Cidades e Desenvolvimento Urbano",
+      0.541,
+      103
+    ],
+    [
+      "Viação, Transporte e Mobilidade",
+      0.849,
+      103
+    ],
+    [
+      "Previdência e Assistência Social",
+      0.706,
+      93
+    ],
+    [
+      "Comunicações",
+      0.624,
+      88
+    ],
+    [
+      "Ciência, Tecnologia e Inovação",
+      0.688,
+      86
+    ],
+    [
+      "Direito Civil e Processual Civil",
+      0.712,
+      81
+    ],
+    [
+      "Homenagens e Datas Comemorativas",
+      0.886,
+      78
+    ],
+    [
+      "Arte, Cultura e Religião",
+      0.738,
+      61
+    ],
+    [
+      "Esporte e Lazer",
+      0.876,
+      53
+    ],
+    [
+      "Direito e Justiça",
+      0.393,
+      51
+    ],
+    [
+      "Agricultura, Pecuária, Pesca e Extrativismo",
+      0.661,
+      47
+    ],
+    [
+      "Energia, Recursos Hídricos e Minerais",
+      0.761,
+      43
+    ],
+    [
+      "Política, Partidos e Eleições",
+      0.935,
+      32
+    ],
+    [
+      "Turismo",
+      0.792,
+      22
+    ],
+    [
+      "Relações Internacionais e Comércio Exterior",
+      0.545,
+      14
+    ],
+    [
+      "Estrutura Fundiária",
+      0.692,
+      11
+    ],
+    [
+      "Processo Legislativo e Atuação Parlamentar",
+      0.5,
+      8
+    ],
+    [
+      "Direito Constitucional",
+      0.333,
+      3
+    ],
+    [
+      "Ciências Exatas e da Terra",
+      0.0,
+      1
+    ],
+    [
+      "Ciências Sociais e Humanas",
+      0.0,
+      1
+    ]
+  ],
+  "palavras_por_tema": {
+    "Administração Pública": [
+      "publico",
+      "publicos",
+      "administracao publica",
+      "publica",
+      "administracao",
+      "administrativa",
+      "cadastro",
+      "publicas"
+    ],
+    "Agricultura, Pecuária, Pesca e Extrativismo": [
+      "rural",
+      "agricultura",
+      "agronegocio",
+      "agropecuaria",
+      "pesca",
+      "agricola",
+      "producao",
+      "artesanal"
+    ],
+    "Arte, Cultura e Religião": [
+      "cultural",
+      "religioso",
+      "cultura",
+      "culturais",
+      "religiosa",
+      "leitura",
+      "patrimonio",
+      "manifestacao"
+    ],
+    "Cidades e Desenvolvimento Urbano": [
+      "urbana",
+      "municipio",
+      "urbano",
+      "transito",
+      "imovel",
+      "veiculo",
+      "cidade",
+      "habitacional"
+    ],
+    "Ciência, Tecnologia e Inovação": [
+      "digital",
+      "tecnologia",
+      "inovacao",
+      "tecnologica",
+      "pesquisa",
+      "artificial",
+      "inteligencia artificial",
+      "internet"
+    ],
+    "Ciências Exatas e da Terra": [
+      "premiacao",
+      "lancamento",
+      "cientifica alteracao",
+      "cientista",
+      "renda valores",
+      "distincao",
+      "isentar imposto",
+      "engenharia"
+    ],
+    "Ciências Sociais e Humanas": [
+      "premiacao",
+      "estudo",
+      "cientifica alteracao",
+      "cientista",
+      "renda valores",
+      "distincao",
+      "isentar imposto",
+      "valores recebidos"
+    ],
+    "Comunicações": [
+      "digital",
+      "telecomunicacoes",
+      "comunicacao",
+      "internet",
+      "conectividade",
+      "publicidade",
+      "midia",
+      "movel"
+    ],
+    "Defesa e Segurança": [
+      "seguranca",
+      "seguranca publica",
+      "violencia",
+      "militar",
+      "policial",
+      "prevencao",
+      "arma",
+      "policia"
+    ],
+    "Direito Civil e Processual Civil": [
+      "civil",
+      "codigo civil",
+      "imovel",
+      "processo civil",
+      "direito",
+      "judicial",
+      "registro",
+      "alimenticia"
+    ],
+    "Direito Constitucional": [
+      "constituicao",
+      "simbolos nacionais",
+      "simbolos",
+      "regulamentacao constituicao",
+      "presidente",
+      "legislacao",
+      "congresso",
+      "aposentadoria especial"
+    ],
+    "Direito Penal e Processual Penal": [
+      "penal",
+      "crime",
+      "pena",
+      "codigo penal",
+      "processo penal",
+      "condenado",
+      "crimes",
+      "prisao"
+    ],
+    "Direito e Defesa do Consumidor": [
+      "consumidor",
+      "defesa consumidor",
+      "defesa",
+      "consumo",
+      "cobranca",
+      "obrigatoriedade",
+      "tarifa",
+      "produto"
+    ],
+    "Direito e Justiça": [
+      "judicial",
+      "justica",
+      "tribunal",
+      "defensoria",
+      "defensoria publica",
+      "advogado",
+      "judiciario",
+      "advocacia"
+    ],
+    "Direitos Humanos e Minorias": [
+      "mulher",
+      "indigenas",
+      "crianca",
+      "idoso",
+      "deficiencia",
+      "violencia",
+      "pessoa",
+      "mulheres"
+    ],
+    "Economia": [
+      "credito",
+      "financeira",
+      "economica",
+      "mercado",
+      "financeiros",
+      "financeiro",
+      "instituicao financeira",
+      "financeiras"
+    ],
+    "Educação": [
+      "educacao",
+      "ensino",
+      "escolar",
+      "escola",
+      "estudantil",
+      "estudante",
+      "instituicao ensino",
+      "educacional"
+    ],
+    "Energia, Recursos Hídricos e Minerais": [
+      "energia",
+      "agua",
+      "eletrica",
+      "mineracao",
+      "combustivel",
+      "energia eletrica",
+      "combustiveis",
+      "energetica"
+    ],
+    "Esporte e Lazer": [
+      "esporte",
+      "futebol",
+      "esportivo",
+      "esportiva",
+      "atleta",
+      "esportivos",
+      "esportivas",
+      "apostas"
+    ],
+    "Estrutura Fundiária": [
+      "fundiaria",
+      "rural",
+      "regularizacao",
+      "area",
+      "terras",
+      "regularizacao fundiaria",
+      "imovel",
+      "propriedade"
+    ],
+    "Finanças Públicas e Orçamento": [
+      "fundo",
+      "fiscal",
+      "recursos",
+      "tributaria",
+      "tributacao",
+      "imposto",
+      "credito",
+      "beneficio"
+    ],
+    "Homenagens e Datas Comemorativas": [
+      "dia",
+      "homenagem",
+      "titulo",
+      "selo",
+      "comemorativa",
+      "data comemorativa",
+      "cultural",
+      "data"
+    ],
+    "Indústria, Comércio e Serviços": [
+      "empresa",
+      "produto",
+      "produtos",
+      "industria",
+      "empreendedorismo",
+      "comercial",
+      "estabelecimentos",
+      "pessoa juridica"
+    ],
+    "Meio Ambiente e Desenvolvimento Sustentável": [
+      "ambiental",
+      "animal",
+      "animais",
+      "sustentavel",
+      "ambientais",
+      "climatica",
+      "amazonia",
+      "agua"
+    ],
+    "Política, Partidos e Eleições": [
+      "eleitoral",
+      "eleicoes",
+      "politico",
+      "inelegibilidade",
+      "eletivo",
+      "inelegibilidades",
+      "eleicao",
+      "alteracao eleicoes"
+    ],
+    "Previdência e Assistência Social": [
+      "social",
+      "beneficio",
+      "previdencia",
+      "assistencia",
+      "assistencia social",
+      "aposentadoria",
+      "pensao",
+      "beneficio assistencial"
+    ],
+    "Processo Legislativo e Atuação Parlamentar": [
+      "congresso",
+      "parlamentar",
+      "comissao",
+      "mandato",
+      "camara",
+      "julgamento",
+      "emendas",
+      "aprovacao"
+    ],
+    "Relações Internacionais e Comércio Exterior": [
+      "estrangeiro",
+      "internacional",
+      "importacao",
+      "exportacao",
+      "comercio",
+      "exterior",
+      "estrangeira",
+      "estrangeiros"
+    ],
+    "Saúde": [
+      "saude",
+      "medico",
+      "sanitaria",
+      "doenca",
+      "medicamento",
+      "profissional saude",
+      "medicamentos",
+      "prevencao"
+    ],
+    "Trabalho e Emprego": [
+      "trabalho",
+      "profissional",
+      "trabalhador",
+      "profissionais",
+      "trabalhadores",
+      "fgts",
+      "exercicio",
+      "profissao"
+    ],
+    "Turismo": [
+      "turismo",
+      "turistico",
+      "hospedagem",
+      "turistica",
+      "turisticos",
+      "praia",
+      "calendario",
+      "rota"
+    ],
+    "Viação, Transporte e Mobilidade": [
+      "transporte",
+      "transito",
+      "veiculo",
+      "veiculos",
+      "mobilidade",
+      "rodovia",
+      "aereo",
+      "brasileiro"
+    ]
+  }
+}
