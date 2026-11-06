@@ -7,3 +7,4 @@ staticfiles/
 dados/*.joblib
 .coverage
 htmlcov/
+dados/*.json

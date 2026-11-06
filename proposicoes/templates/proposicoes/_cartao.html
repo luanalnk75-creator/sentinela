@@ -1,0 +1,12 @@
+<article class="cartao-prop">
+  <div class="cartao-prop-topo">
+    <a class="ident" href="{{ p.get_absolute_url }}">{{ p.identificacao }}</a>
+    <span class="data">{{ p.data_apresentacao|date:"d/m/Y" }}</span>
+    {% with e=p.situacao_simples %}<span class="etapa etapa-{{ e.codigo }}" title="{{ p.situacao }}">{{ e.rotulo }}</span>{% endwith %}
+  </div>
+  <p class="ementa"><a href="{{ p.get_absolute_url }}">{{ p.ementa|truncatechars:280 }}</a></p>
+  <div class="etiquetas">
+    {% for c in p.classificacoes.all %}<span class="tema{% if c.origem == 'pln' %} tema-pln{% endif %}" {% if c.origem == 'pln' %}title="Tema sugerido pela classificação automática"{% endif %}>{{ c.tema.nome }}</span>{% endfor %}
+    {% if mostrar_autor %}{% with a=p.autorias.all|first %}{% if a %}<span class="autor">por {{ a.nome }}{% if p.autorias.all|length > 1 %} e outros{% endif %}</span>{% endif %}{% endwith %}{% endif %}
+  </div>
+</article>

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo %}Deputados{% endblock %}
+{% block conteudo %}
+<section class="cabecalho">
+  <h1>Deputados federais por estado</h1>
+  <p class="subtitulo">Quantas proposições cada deputado assinou como autor, no período coletado pelo Sentinela.</p>
+</section>
+<form class="filtros filtros-curto" method="get">
+  <label class="campo"><span>Estado</span>
+    <select name="uf" onchange="this.form.submit()">{% for u in ufs %}<option value="{{ u }}" {% if u == uf %}selected{% endif %}>{{ u }}</option>{% endfor %}</select>
+  </label>
+  <noscript><button class="botao" type="submit">Ver</button></noscript>
+</form>
+<div class="grade-deputados">
+  {% for d in deputados %}
+  <a class="cartao-deputado" href="{% url 'proposicoes:lista' %}?deputado={{ d.id }}">
+    {% if d.url_foto %}<img src="{{ d.url_foto }}" alt="" loading="lazy" onerror="this.remove()">{% endif %}
+    <strong>{{ d.nome }}</strong>
+    <small>{{ d.sigla_partido }}-{{ d.sigla_uf }}</small>
+    <span><b>{{ d.total }}</b> proposiç{{ d.total|pluralize:"ão,ões" }} · {{ d.principal }} como primeiro autor</span>
+  </a>
+  {% empty %}
+  <div class="vazio"><p>Nenhum deputado deste estado apresentou proposições no período coletado.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

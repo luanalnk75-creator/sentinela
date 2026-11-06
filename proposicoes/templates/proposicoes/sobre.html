@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block titulo %}Como funciona{% endblock %}
+{% block conteudo %}
+<section class="cabecalho">
+  <h1>Como o Sentinela funciona</h1>
+  <p class="subtitulo">Os dados da Câmara são públicos, mas volumosos e técnicos. O Sentinela busca, organiza e traduz essas informações.</p>
+</section>
+
+<ol class="passos">
+  <li><strong>Coleta.</strong> O sistema consulta a API de Dados Abertos da Câmara dos Deputados e baixa os projetos de lei (PL), projetos de lei complementar (PLP) e propostas de emenda à Constituição (PEC) do período escolhido, com autores e situação. Hoje há {{ total|intcomma }} proposições no banco.</li>
+  <li><strong>Tratamento.</strong> Os textos e datas são limpos e padronizados com a biblioteca pandas e gravados em um banco PostgreSQL.</li>
+  <li><strong>Temas.</strong> A Câmara define o tema de boa parte das propostas. Para as que ainda não têm tema, um modelo de aprendizado de máquina lê a ementa e sugere o tema mais provável. Essas sugestões aparecem com borda tracejada.</li>
+  <li><strong>Linguagem simples.</strong> As quase cem situações oficiais de tramitação são agrupadas em poucas etapas fáceis de entender:
+    <ul class="lista-etapas">{% for e in etapas %}<li><span class="etapa etapa-{{ e.codigo }}">{{ e.rotulo }}</span> {{ e.explicacao }}</li>{% endfor %}</ul>
+  </li>
+</ol>
+
+<section class="painel-bloco">
+  <h2>Qualidade da classificação automática</h2>
+  {% if metricas %}
+  <p>O modelo foi treinado com {{ metricas.exemplos_treino|intcomma }} proposições que já tinham tema oficial e testado com outras {{ metricas.exemplos_teste|intcomma }} que ele não tinha visto. Os resultados do teste:</p>
+  <div class="numeros">
+    <div class="numero"><strong>{% widthratio metricas.acerto_tema_principal 1 100 %}%</strong><span>das vezes, o tema mais provável é um dos temas oficiais</span></div>
+    <div class="numero"><strong>{% widthratio metricas.precisao 1 100 %}%</strong><span>precisão (dos temas sugeridos, quantos estão certos)</span></div>
+    <div class="numero"><strong>{% widthratio metricas.revocacao 1 100 %}%</strong><span>revocação (dos temas oficiais, quantos foram encontrados)</span></div>
+  </div>
+  <p>{{ pln|intcomma }} proposições sem tema oficial receberam tema sugerido.</p>
+  <details>
+    <summary>Palavras que mais pesam em cada tema</summary>
+    <dl class="palavras">{% for tema, palavras in metricas.palavras_por_tema.items %}<dt>{{ tema }}</dt><dd>{{ palavras|join:", " }}</dd>{% endfor %}</dl>
+  </details>
+  {% else %}
+  <p>O modelo ainda não foi treinado. Rode <code>python manage.py treinar_classificador</code>.</p>
+  {% endif %}
+</section>
+{% endblock %}
