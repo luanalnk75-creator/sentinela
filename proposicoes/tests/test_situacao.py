@@ -29,3 +29,11 @@ class SituacaoTests(SimpleTestCase):
 
     def test_ignora_acentos_e_maiusculas(self):
         self.assertEqual(simplificar_situacao("TRANSFORMADO EM NORMA JURIDICA").codigo, "aprovada")
+
+    def test_sem_situacao_usa_a_ultima_tramitacao(self):
+        self.assertEqual(simplificar_situacao("", "Distribuição").codigo, "inicio")
+        self.assertEqual(simplificar_situacao(None, "Apresentação de Proposição").codigo, "inicio")
+        self.assertEqual(simplificar_situacao("", "Despacho de Apensação").codigo, "analise")
+        self.assertEqual(simplificar_situacao("", "Algo novo").codigo, "outra")
+        # Quando a situação existe, ela vale mais que a tramitação.
+        self.assertEqual(simplificar_situacao("Arquivada", "Distribuição").codigo, "encerrada")

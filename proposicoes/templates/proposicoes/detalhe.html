@@ -18,10 +18,10 @@
   <section class="painel-bloco">
     <h2>Em que pé está</h2>
     <ol class="trilha" aria-label="Etapas da tramitação">
-      {% for e in etapas %}<li{% if e == etapa %} class="atual" style="background: var(--etapa-{{ e.codigo }})" aria-current="step"{% endif %}>{{ e.rotulo }}</li>{% endfor %}
+      {% for e in etapas %}<li{% if e == etapa %} class="atual" style="background: var(--rotulo-{{ e.codigo }})" aria-current="step"{% endif %}>{{ e.rotulo }}</li>{% endfor %}
     </ol>
     <p><strong>{{ etapa.rotulo }}.</strong> {{ etapa.explicacao }}</p>
-    <p class="nota">Situação oficial: {{ p.situacao|default:"não informada" }}{% if p.orgao_atual %} · Órgão: {{ p.orgao_atual }}{% endif %}{% if p.data_ultima_tramitacao %} · Última movimentação em {{ p.data_ultima_tramitacao|date:"d/m/Y" }}{% endif %}</p>
+    <p class="nota">Situação oficial: {{ p.situacao|default:"não informada pela Câmara" }}{% if not p.situacao and p.ultima_tramitacao %} (etapa estimada pela última movimentação: {{ p.ultima_tramitacao }}){% endif %}{% if p.orgao_atual %} · Órgão: {{ p.orgao_atual }}{% endif %}{% if p.data_ultima_tramitacao %} · Última movimentação em {{ p.data_ultima_tramitacao|date:"d/m/Y" }}{% endif %}</p>
   </section>
 
   <div class="duas-colunas">

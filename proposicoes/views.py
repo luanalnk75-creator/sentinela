@@ -4,15 +4,15 @@ from urllib.parse import urlencode
 import requests
 from django.core.paginator import Paginator
 from django.db.models import Count, Max, Min, Q
-from django.db.models.functions import TruncMonth
 from django.shortcuts import get_object_or_404, render
 
+from . import painel as numeros_painel
 from .camara import ClienteCamara, ErroApiCamara
 from .coleta import atualizar_tramitacoes
 from .filtros import Filtros
 from .models import ClassificacaoTema, Deputado, Proposicao, Tema
 from .pln.servico import carregar_metricas
-from .situacao import ETAPAS, simplificar_situacao
+from .situacao import ETAPAS
 
 logger = logging.getLogger(__name__)
 
@@ -35,48 +35,22 @@ def _contexto_filtros(filtros):
 
 def painel(request):
     filtros = Filtros.da_requisicao(request.GET)
-    qs = filtros.aplicar()
-    ids = qs.values("id")
-    base = Proposicao.objects.filter(id__in=ids)
-
-    total = base.count()
-    com_tema_oficial = base.filter(classificacoes__origem=ClassificacaoTema.ORIGEM_CAMARA).distinct().count()
-
-    por_tema = list(
-        Tema.objects.filter(classificacoes__proposicao__in=ids)
-        .annotate(total=Count("classificacoes__proposicao", distinct=True))
-        .order_by("-total")[:12]
-        .values("cod", "nome", "total")
-    )
-    por_mes = [
-        {"mes": linha["mes"].strftime("%m/%Y"), "total": linha["total"]}
-        for linha in base.annotate(mes=TruncMonth("data_apresentacao")).values("mes").annotate(total=Count("id")).order_by("mes")
-    ]
-    contagem_etapas = {}
-    for linha in base.values("situacao").annotate(total=Count("id")):
-        etapa = simplificar_situacao(linha["situacao"])
-        contagem_etapas[etapa] = contagem_etapas.get(etapa, 0) + linha["total"]
-    por_etapa = [{"codigo": e.codigo, "rotulo": e.rotulo, "total": contagem_etapas.get(e, 0)} for e in ETAPAS if contagem_etapas.get(e)]
-    por_tipo = list(base.values("sigla_tipo").annotate(total=Count("id")).order_by("-total"))
-
-    autores = (
-        Deputado.objects.filter(autorias__proposicao__in=ids, autorias__proponente=True)
-        .annotate(total=Count("autorias__proposicao", distinct=True))
-        .order_by("-total", "nome")[:10]
-    )
-
-    contexto = {
-        **_contexto_filtros(filtros),
-        "total": total,
-        "com_tema_oficial": com_tema_oficial,
-        "por_tema": por_tema,
-        "por_mes": por_mes,
-        "por_etapa": por_etapa,
-        "por_tipo": por_tipo,
-        "autores": autores,
-        "recentes": base.prefetch_related("classificacoes__tema")[:6],
+    graficos = {
+        "temas": numeros_painel.por_tema(filtros),
+        "etapas": numeros_painel.por_etapa(filtros),
+        "meses": numeros_painel.por_mes(filtros),
     }
-    return render(request, "proposicoes/painel.html", contexto)
+    filtros_ativos = [
+        {"campo": campo, "valor": valor, "url_sem": "?" + urlencode(filtros.como_parametros(sem=chaves))}
+        for campo, valor, chaves in filtros.rotulos()
+    ]
+    return render(request, "proposicoes/painel.html", {
+        **_contexto_filtros(filtros),
+        **numeros_painel.resumo(filtros),
+        "graficos": graficos,
+        "filtros_ativos": filtros_ativos,
+        "parametros_sem_deputado": urlencode(filtros.como_parametros(sem=("deputado",))),
+    })
 
 
 def lista(request):

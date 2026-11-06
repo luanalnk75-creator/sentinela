@@ -70,7 +70,7 @@ class Proposicao(models.Model):
 
     @property
     def situacao_simples(self):
-        return simplificar_situacao(self.situacao)
+        return simplificar_situacao(self.situacao, self.ultima_tramitacao)
 
     @property
     def url_camara(self):
