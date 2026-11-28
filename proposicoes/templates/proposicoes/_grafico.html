@@ -1,0 +1,27 @@
+{% load humanize %}
+<div class="painel-bloco{% if grande %} grande{% endif %}">
+  <div class="bloco-topo">
+    <h2 id="titulo-{{ id }}">{{ titulo }}</h2>
+    {% if ajuda %}<button type="button" class="ajuda" aria-label="O que é isto?" aria-describedby="ajuda-{{ id }}">?</button><span role="tooltip" id="ajuda-{{ id }}" class="dica">{{ ajuda }}</span>{% endif %}
+  </div>
+  <p class="nota instrucao-grafico">Passe o mouse para ver o número. Clique para filtrar o painel.</p>
+  <div class="grafico" style="height: {{ altura }}px">
+    <canvas id="grafico-{{ id }}" tabindex="0" role="img"
+            aria-labelledby="titulo-{{ id }}" aria-describedby="teclas-{{ id }}"></canvas>
+  </div>
+  <p id="teclas-{{ id }}" class="so-leitor">Use as setas para percorrer as barras e Enter para filtrar o painel pelo item escolhido.</p>
+  <p class="so-leitor" aria-live="polite" id="anuncio-{{ id }}"></p>
+  <details class="tabela-dados">
+    <summary>Ver os números em tabela</summary>
+    <table>
+      <caption class="so-leitor">{{ titulo }}</caption>
+      <thead><tr><th scope="col">{{ coluna }}</th><th scope="col" class="num">Proposições</th><th scope="col" class="num">% do recorte</th></tr></thead>
+      <tbody>
+        {% for item in grafico.itens %}
+        <tr{% if item.selecionado %} class="selecionado"{% endif %}><th scope="row">{{ item.rotulo }}{% if item.selecionado %} <span class="so-leitor">(filtro ativo)</span>{% endif %}</th><td class="num">{{ item.total|intcomma }}</td><td class="num">{{ item.pct|floatformat:1 }}%</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if id == "temas" %}<p class="nota">Uma proposição pode ter mais de um tema, por isso a soma passa de 100%.</p>{% endif %}
+  </details>
+</div>

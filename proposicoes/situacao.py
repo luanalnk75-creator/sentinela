@@ -47,10 +47,24 @@ def _normalizar(texto):
     return " ".join(sem_acento.lower().split())
 
 
-def simplificar_situacao(situacao):
-    """Recebe a situação oficial e devolve a Etapa correspondente."""
+# Em cerca de 1 de cada 6 proposições recentes a API não informa a situação
+# (descricaoSituacao vem nula). Nesses casos usamos a última tramitação,
+# que a API sempre informa.
+_REGRAS_SEM_SITUACAO = [
+    (ANALISE, ["apensa"]),
+    (INICIO, ["apresentacao", "distribuicao", "publicacao", "notifica", "recebimento"]),
+]
+
+
+def simplificar_situacao(situacao, ultima_tramitacao=""):
+    """Recebe a situação oficial (e a última tramitação, para quando a situação
+    vem vazia) e devolve a Etapa correspondente."""
     texto = _normalizar(situacao)
     if not texto:
+        tramitacao = _normalizar(ultima_tramitacao)
+        for etapa, trechos in _REGRAS_SEM_SITUACAO:
+            if tramitacao and any(t in tramitacao for t in trechos):
+                return etapa
         return DESCONHECIDA
     for etapa, trechos in _REGRAS:
         if any(t in texto for t in trechos):
@@ -62,6 +76,6 @@ def etapa_por_codigo(codigo):
     return next((e for e in ETAPAS if e.codigo == codigo), None)
 
 
-def situacoes_da_etapa(codigo, situacoes):
-    """Filtra, de uma lista de situações oficiais, as que pertencem à etapa."""
-    return [s for s in situacoes if simplificar_situacao(s).codigo == codigo]
+def pares_da_etapa(codigo, pares):
+    """Filtra, de uma lista de pares (situação, última tramitação), os que pertencem à etapa."""
+    return [(s, t) for s, t in pares if simplificar_situacao(s, t).codigo == codigo]
