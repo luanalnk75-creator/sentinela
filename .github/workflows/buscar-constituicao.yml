@@ -1,0 +1,32 @@
+# Teste: o GitHub Actions consegue baixar o texto compilado da Constituição no site do Planalto?
+# (De outras nuvens o site do Planalto não responde.) Guarda o HTML neste mesmo ramo.
+name: Buscar Constituição (teste)
+on:
+  push:
+    branches: [teste-planalto]
+permissions:
+  contents: write
+jobs:
+  buscar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar do Planalto
+        run: |
+          mkdir -p planalto
+          for nome in constituicao ConstituicaoCompilado; do
+            curl -sS -m 90 --retry 2 -o "planalto/$nome.htm" \
+              -A "Sentinela/1.0 (projeto academico; +https://sentinelalegislativo.com.br)" \
+              -w "$nome %{http_code} %{size_download} %{content_type}\n" \
+              "https://www.planalto.gov.br/ccivil_03/constituicao/$nome.htm" | tee -a planalto/resultado.txt || echo "$nome falhou" | tee -a planalto/resultado.txt
+          done
+          date -u +%FT%TZ >> planalto/resultado.txt
+          ls -la planalto
+      - name: Guardar no ramo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add planalto
+          git commit -m "Texto baixado do Planalto [skip ci]" || true
+          git push
